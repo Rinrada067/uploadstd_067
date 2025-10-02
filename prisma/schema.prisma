@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  seed     = "tsx prisma/seed.ts"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id         String            @id // Student ID
+  name       String
+  activities StudentActivity[]
+}
+
+model StudentActivity {
+  id        Int                    @id @default(autoincrement())
+  title     String
+  detail    String?
+  date      DateTime
+  studentId String
+  student   Student                @relation(fields: [studentId], references: [id])
+  photos    StudentActivityPhoto[]
+}
+
+model StudentActivityPhoto {
+  id         Int             @id @default(autoincrement())
+  activityId Int
+  activity   StudentActivity @relation(fields: [activityId], references: [id])
+  url        String
+  filename   String
+  filetype   String
+  filesize   Int
+  createdAt  DateTime        @default(now())
+}

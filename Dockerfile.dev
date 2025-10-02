@@ -1,0 +1,17 @@
+# Install dependencies
+FROM node:18-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm install
+RUN npm install -g ts-node
+COPY prisma ./prisma
+RUN npx prisma generate
+
+# Setup development server
+FROM node:18-alpine AS runner
+RUN npm install -g ts-node
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+EXPOSE 3000
+CMD ["npm", "run", "dev"]
